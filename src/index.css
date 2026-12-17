@@ -1,0 +1,766 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  background-color: #161411;
+  color: #f4efe6;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% 24%, rgba(214, 174, 108, 0.24), transparent 52%),
+    linear-gradient(180deg, #27221c 0%, #171410 58%, #100e0b 100%);
+}
+
+a {
+  color: #e4ba73;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#XRButtonWrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(196, 152, 86, 0.16), transparent 56%),
+    linear-gradient(180deg, rgba(22, 19, 15, 0.45) 0%, rgba(16, 14, 11, 0.86) 100%);
+}
+
+#XRButtonWrapper > * {
+  pointer-events: auto;
+}
+
+#XRButtonWrapper h1 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height: 1.15;
+  margin: 0;
+  color: #f6efe2;
+  letter-spacing: 0.08em;
+  text-wrap: balance;
+  max-width: 24ch;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+#XRButtonWrapper p {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #d6cbb8;
+}
+
+.XRButton {
+  background: linear-gradient(135deg, #e5cca0 0%, #c69a55 100%);
+  color: #1b1610;
+  border: 1px solid rgba(255, 241, 214, 0.42);
+  cursor: pointer;
+  text-transform: none;
+  border-radius: 9999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 34px;
+  min-width: 240px;
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.18s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.XRButton::after {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 12H19M19 12L13 6M19 12L13 18' stroke='%231b1610' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center center;
+  background-size: contain;
+}
+
+.XRButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.XRButton:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.XRButton:focus-visible {
+  outline: 2px solid #f4dfb6;
+  outline-offset: 3px;
+}
+
+/* ============================================================================
+   THUGGA DESKTOP SIMULATOR HUD
+   Responsive screen-space archaeological field interface (hidden in XR mode)
+   ============================================================================ */
+
+#thugga-desktop-hud {
+  --hud-text: 15px;
+  --hud-text-muted: 14px;
+  --hud-heading: 20px;
+  --hud-subheading: 17px;
+  --hud-btn-height: 42px;
+  --hud-btn-sm-height: 40px;
+  --hud-pad: 16px;
+  --hud-gap: 10px;
+  --hud-info-w: clamp(320px, 20vw, 392px);
+  --hud-collection-w: clamp(360px, 22.5vw, 432px);
+  --hud-dock-w: clamp(548px, 34.5vw, 636px);
+  --hud-timeline-w: clamp(540px, 36vw, 680px);
+
+  --hud-surface: rgba(18, 15, 11, 0.88);
+  --hud-surface-elevated: rgba(26, 21, 16, 0.92);
+  --hud-surface-inset: rgba(255, 246, 228, 0.055);
+  --hud-border: rgba(223, 192, 133, 0.38);
+  --hud-border-strong: rgba(242, 206, 136, 0.72);
+  --hud-gold: #e7c582;
+  --hud-gold-bright: #f5dfb0;
+  --hud-parchment: #f5efe3;
+  --hud-parchment-dim: #d6c8b0;
+  --hud-emerald: #96cb8e;
+
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: var(--hud-text);
+  color: var(--hud-parchment);
+}
+
+#thugga-desktop-hud[data-ui-size='standard'] {
+  --hud-text: 14px;
+  --hud-text-muted: 14px;
+  --hud-heading: 18px;
+  --hud-subheading: 16px;
+  --hud-btn-height: 40px;
+  --hud-btn-sm-height: 40px;
+  --hud-pad: 14px;
+  --hud-gap: 8px;
+  --hud-info-w: clamp(320px, 18.5vw, 360px);
+  --hud-collection-w: clamp(360px, 20.5vw, 396px);
+  --hud-dock-w: clamp(520px, 32vw, 592px);
+  --hud-timeline-w: clamp(520px, 33vw, 620px);
+}
+
+#thugga-desktop-hud[data-ui-size='large'] {
+  --hud-text: 15px;
+  --hud-text-muted: 14px;
+  --hud-heading: 20px;
+  --hud-subheading: 17px;
+  --hud-btn-height: 43px;
+  --hud-btn-sm-height: 40px;
+  --hud-pad: 16px;
+  --hud-gap: 10px;
+  --hud-info-w: clamp(328px, 20vw, 384px);
+  --hud-collection-w: clamp(368px, 22.2vw, 424px);
+  --hud-dock-w: clamp(552px, 34.5vw, 636px);
+  --hud-timeline-w: clamp(552px, 36vw, 676px);
+}
+
+#thugga-desktop-hud[data-ui-size='xlarge'] {
+  --hud-text: 16px;
+  --hud-text-muted: 15px;
+  --hud-heading: 22px;
+  --hud-subheading: 18px;
+  --hud-btn-height: 46px;
+  --hud-btn-sm-height: 42px;
+  --hud-pad: 18px;
+  --hud-gap: 12px;
+  --hud-info-w: clamp(340px, 21vw, 400px);
+  --hud-collection-w: clamp(384px, 23.4vw, 438px);
+  --hud-dock-w: clamp(576px, 35vw, 650px);
+  --hud-timeline-w: clamp(576px, 38vw, 708px);
+}
+
+#thugga-desktop-hud.is-hidden {
+  display: none;
+}
+
+#thugga-desktop-hud *,
+#thugga-desktop-hud *::before,
+#thugga-desktop-hud *::after {
+  box-sizing: border-box;
+}
+
+.thugga-panel {
+  pointer-events: auto;
+  background: var(--hud-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hud-border);
+  border-radius: 16px;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 244, 214, 0.11);
+  padding: var(--hud-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hud-gap);
+  color: var(--hud-parchment);
+}
+
+.thugga-panel[hidden] {
+  display: none !important;
+}
+
+/* Rail Anchors */
+.thugga-left-rail {
+  position: absolute;
+  top: clamp(14px, 1.8vh, 22px);
+  left: clamp(14px, 1.2vw, 24px);
+  bottom: 84px;
+  width: var(--hud-info-w);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.thugga-right-rail {
+  position: absolute;
+  top: clamp(14px, 1.8vh, 22px);
+  right: clamp(14px, 1.2vw, 24px);
+  bottom: clamp(16px, 2vh, 24px);
+  width: var(--hud-collection-w);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.thugga-bottom-center {
+  position: absolute;
+  bottom: clamp(14px, 1.8vh, 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+}
+
+/* Top Notification Toast */
+#thugga-hud-toast {
+  position: absolute;
+  top: clamp(14px, 1.8vh, 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--hud-border-strong);
+  background: rgba(24, 19, 13, 0.94);
+  backdrop-filter: blur(12px);
+  color: var(--hud-gold-bright);
+  font-size: var(--hud-text);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  max-width: min(460px, calc(100vw - 48px));
+  text-align: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#thugga-hud-toast[hidden] {
+  display: none;
+}
+
+/* Header Card */
+#thugga-hud-header {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.thugga-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.thugga-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: var(--hud-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: #fcf7ee;
+}
+
+.thugga-subtitle {
+  margin: 2px 0 0;
+  font-size: var(--hud-text-muted);
+  color: var(--hud-gold);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.thugga-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d170f;
+  background: linear-gradient(135deg, #ecd09c 0%, #c89a50 100%);
+  letter-spacing: 0.02em;
+}
+
+.thugga-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.thugga-progress-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--hud-text-muted);
+  color: var(--hud-parchment);
+  font-weight: 500;
+}
+
+.thugga-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 245, 224, 0.12);
+  overflow: hidden;
+}
+
+.thugga-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8873d 0%, #f0cf8b 100%);
+  transition: width 0.3s ease;
+}
+
+.thugga-hint-line {
+  margin: 0;
+  font-size: var(--hud-text-muted);
+  line-height: 1.35;
+  color: #bfd3ba;
+  border-top: 1px solid rgba(223, 192, 133, 0.18);
+  padding-top: 8px;
+}
+
+/* Landmark Information Panel */
+#thugga-hud-landmark {
+  width: 100%;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(223, 192, 133, 0.45) transparent;
+}
+
+.thugga-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.thugga-panel-heading {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: var(--hud-heading);
+  font-weight: 700;
+  line-height: 1.22;
+  color: #fcf7ee;
+}
+
+.thugga-era-line {
+  margin: 0;
+  font-size: var(--hud-text-muted);
+  color: var(--hud-gold);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.thugga-body-copy {
+  margin: 0;
+  font-size: var(--hud-text);
+  line-height: 1.48;
+  color: var(--hud-parchment);
+}
+
+.thugga-callout {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--hud-surface-inset);
+  border: 1px solid rgba(223, 192, 133, 0.2);
+  font-size: var(--hud-text-muted);
+  line-height: 1.45;
+  color: var(--hud-parchment-dim);
+}
+
+.thugga-callout strong {
+  color: var(--hud-gold-bright);
+  font-weight: 600;
+}
+
+.thugga-callout--detail {
+  background: rgba(201, 160, 89, 0.14);
+  border-color: rgba(231, 197, 130, 0.36);
+  color: #f6e7c6;
+}
+
+/* Right Side Panels */
+.thugga-drawer-panel {
+  width: 100%;
+  max-height: calc(100vh - 54px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(223, 192, 133, 0.45) transparent;
+}
+
+.thugga-section-label {
+  margin: 0;
+  font-size: var(--hud-text-muted);
+  color: var(--hud-gold);
+  font-weight: 600;
+}
+
+/* Artefact Grid & Inspect Box */
+.thugga-artefact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.thugga-artefact-grid .thugga-btn:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+.thugga-inspect-card {
+  margin-top: 4px;
+  padding: 13px;
+  border-radius: 13px;
+  background: rgba(255, 247, 232, 0.06);
+  border: 1px solid rgba(223, 192, 133, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.thugga-inspect-card[hidden] {
+  display: none !important;
+}
+
+.thugga-inspect-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: var(--hud-subheading);
+  font-weight: 700;
+  color: #fcf7ee;
+  line-height: 1.25;
+}
+
+.thugga-inspect-meta {
+  margin: 0;
+  font-size: var(--hud-text-muted);
+  color: var(--hud-gold);
+  font-weight: 500;
+}
+
+/* Buttons & Interactive Controls */
+.thugga-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--hud-btn-height);
+  padding: 8px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(223, 192, 133, 0.34);
+  background: rgba(45, 37, 28, 0.85);
+  color: var(--hud-parchment);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--hud-text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.thugga-btn--compact {
+  min-height: var(--hud-btn-sm-height);
+  padding: 7px 11px;
+  font-size: var(--hud-text-muted);
+}
+
+.thugga-btn--close {
+  min-height: var(--hud-btn-sm-height);
+  min-width: 78px;
+  padding: 6px 14px;
+  font-size: var(--hud-text-muted);
+  flex-shrink: 0;
+}
+
+.thugga-btn:hover:not(:disabled) {
+  background: rgba(74, 60, 42, 0.94);
+  border-color: rgba(242, 206, 136, 0.68);
+  color: #ffffff;
+}
+
+.thugga-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.thugga-btn:focus-visible {
+  outline: 2px solid #f7dfad;
+  outline-offset: 2px;
+}
+
+.thugga-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.thugga-btn.is-active {
+  background: linear-gradient(135deg, #9f6d20 0%, #7c5214 100%);
+  border-color: #f4d28b;
+  color: #fffaf0;
+  box-shadow: 0 4px 14px rgba(176, 123, 39, 0.35);
+}
+
+.thugga-btn.is-discovered:not(.is-active) {
+  border-color: rgba(150, 203, 142, 0.52);
+  background: rgba(42, 54, 38, 0.62);
+}
+
+.thugga-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.thugga-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.thugga-row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.thugga-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.thugga-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.thugga-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bottom Navigation Dock & Timeline */
+#thugga-hud-dock {
+  width: var(--hud-dock-w);
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  gap: 8px;
+}
+
+#thugga-hud-dock .thugga-btn {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.thugga-dock-row {
+  display: grid;
+  gap: 8px;
+}
+
+.thugga-dock-row--primary {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.thugga-dock-row--landmarks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#thugga-hud-timeline {
+  width: var(--hud-timeline-w);
+  max-width: calc(100vw - 24px);
+}
+
+xrblocks-simulator-overlay-instructions {
+  bottom: clamp(148px, 18.5vh, 174px) !important;
+}
+
+/* Map Canvas */
+.thugga-map-frame {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 192, 133, 0.28);
+  background: #1f1a14;
+}
+
+#thugga-map-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 400 / 210;
+}
+
+/* AI Archaeologist Guide */
+.thugga-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.thugga-text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--hud-btn-height);
+  padding: 8px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(223, 192, 133, 0.4);
+  background: rgba(12, 10, 8, 0.86);
+  color: #faf4e8;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--hud-text);
+}
+
+.thugga-text-input::placeholder {
+  color: rgba(214, 200, 176, 0.62);
+}
+
+.thugga-text-input:focus {
+  outline: 2px solid #f4d28b;
+  outline-offset: 1px;
+}
+
+.thugga-guide-response {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: rgba(255, 246, 228, 0.055);
+  border: 1px solid rgba(223, 192, 133, 0.2);
+  font-size: var(--hud-text);
+  line-height: 1.5;
+  color: var(--hud-parchment);
+  min-height: 92px;
+  max-height: 196px;
+  overflow-y: auto;
+  white-space: pre-line;
+}
+
+/* Spatial XR Preview Exit Pill */
+#thugga-xr-preview-banner {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 206, 136, 0.6);
+  background: rgba(18, 15, 11, 0.92);
+  backdrop-filter: blur(12px);
+  color: #f6efe2;
+  font-size: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+#thugga-xr-preview-banner[hidden] {
+  display: none;
+}
+
+/* Responsive Breakpoints for narrower desktop windows (e.g. 1280x720) */
+@media (max-width: 1520px) {
+  .thugga-left-rail {
+    bottom: 136px;
+  }
+
+  .thugga-right-rail {
+    bottom: 136px;
+  }
+
+  .thugga-drawer-panel {
+    max-height: calc(100vh - 154px);
+  }
+
+  #thugga-hud-landmark {
+    max-height: calc(100vh - 300px);
+  }
+}
+
+@media (max-width: 1320px) {
+  #thugga-desktop-hud[data-ui-size] {
+    --hud-info-w: clamp(320px, 25vw, 352px);
+    --hud-collection-w: clamp(360px, 27vw, 392px);
+    --hud-dock-w: clamp(520px, 43vw, 560px);
+    --hud-timeline-w: clamp(510px, 44vw, 568px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .XRButton,
+  .thugga-btn,
+  .thugga-progress-fill,
+  #thugga-hud-toast {
+    transition: none;
+  }
+}

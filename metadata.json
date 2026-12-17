@@ -1,0 +1,8 @@
+{
+  "name": "THUGGA — Echoes of an Ancient City",
+  "description": "Walk through the layers of history in an immersive XR Blocks archaeological exploration of Dougga (ancient Thugga), Tunisia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
